@@ -27,8 +27,11 @@ Section controls where the item appears in a grouped view. Existing locks start 
   return to the previous draggable location. Reset restores the default bottom-right placement.
   The keyring opens on the side with space. Docked Bag Space uses its card bounds to fit above,
   below or beside the bags.
-- **Show Ammo Bag** in By Bag puts unassigned quiver and ammo pouch slots on their own row.
-  Click the count to fold or expand. The count covers only the slots left after custom sections.
+- In By Bag, a quiver or ammo pouch sits in its own area under your bags. **Show Ammo Bag** hides or shows that
+  area, as Show Reagent Bag does for the reagent bag; click the bag in the bag bar to see it while hidden.
+  Click the count to fold or expand. Folded, each kind of ammo shows once with its total and the empty slots as
+  one tile, whether Combine Stacks is on or not; expanded, every slot shows. Drop ammo on the count to stow it in
+  an ammo bag, on a stack with room or in the first free slot, with every stack that fits when it was a combined tile. The count covers only the slots left after custom sections.
 - **Quest Items Last** applies to NF sorting within legal bag destinations and to each By Type
   section. Blizzard controls the order when using the game's sorter.
   Opening bags or bank and accepting or removing a quest refreshes quest flags even for unchanged stacks.
@@ -53,6 +56,8 @@ NaowhForever_Bags/
     Sections.lua          your own By Bag sections, one set for the bags and one for the bank: order, rules, pins,
                           folds, Ignore Sort (Bags.Sections)
     Sorter.lua            NF's sort: merges stacks, special bags first, ignored bags, Undo (Bags.Sorter)
+    Haul.lua              a combined item dragged to another bag: the rest of its stacks after the one you dropped
+                          (Bags.Haul)
     Mover.lua             many items moved at a pace: Sell Junk, Move Matches, deposit and withdraw (Bags.Mover)
     Quick.lua             the bag items Comprehend Scroll, Disenchant and Pick Lock can take, and the next one
                           (Bags.Quick)
@@ -138,6 +143,27 @@ NaowhForever_Bags/
   in the Top Bar's Bag Slots, since a looted or mailed item can't go in them, and that holds for one in the reagent
   bag's slot too. With one bag picked on the bar, the
   folded Empty slot counts that bag's own, whatever it is.
+- Combine Stacks (off by default) shows a stackable item once in every bag window layout, with the count of all its
+  stacks, on one of its stacks in that section: the first to begin with, and then the same one until it is used up
+  or you sort (`leads`), so a split dropped in another slot doesn't move the tile. Dragging the tile moves it to the
+  slot it was dropped on, once the bags show the move (`Land`). The other stacks' buttons are hidden, not merged, and
+  the rest close up behind it. When the tile's stack is used up or leaves, the next one takes its place on screen, and
+  a stack that joins a tile or leaves it moves nothing else you can see while an empty slot after your items can make
+  up for it (`seats`, which slot's place each button stands in, until you sort). When the tile's stack is locked, as one put in a mail or a trade is, the tile stands on the next
+  unlocked one (`stands`) in the same place, so another click uses that, and goes back if the first is taken out. It
+  stays put while its stack is on the cursor or on its way to another slot, and during a sort. A stack dragged into a
+  mail was locked all along, so CURSOR_CHANGED, registered only with this on or your ammo folded, lays
+  the window out when you let go.
+  Closing the bags clears New on the stacks behind a tile too (`Layout.EachBehind`), and Bag Worth's number shows on
+  the tile when the stack it belongs to is behind it (`Layout.Fronts`). Every tile is still a real slot,
+  so a click uses that one stack, as in the game's bags, but between bags a tile moves as the one stack it looks like.
+  Dragged to another area (your bags, the ammo bags, the reagent bag, a bank, or a bag on the bar), the stack you
+  dropped is followed by every other one that fits (`Haul`), and those that don't stay where the tile was. By Type
+  shows all your bags as one, so there it moves only the stack you dragged; so does holding a modifier key. The game
+  swaps two stacks that don't fit in one, so while you carry an item, a button over its tile (`Layout.Catch`) takes
+  the drop and puts it on a stack with room or in an empty slot. That button isn't there for the tile you picked up.
+  It is only for the bag window: in the bank you pick stacks to withdraw. While it is on, the window lays out again on
+  every bag change, as By Type always does, so the total is never stale.
 - Sort is NF's own (`Rules/Sorter.lua`): it merges part stacks (splitting off just enough when two won't fit in
   one, as the game swaps them otherwise), packs the plain bags to the front (from the last slot
   back with Start From the Last Bag on), then fills each special bag with what
@@ -178,7 +204,7 @@ NaowhForever_Bags/
   the rules go in section order; anything left over stays in the main grid. Dragging a pinned item out of its
   section, into another or onto the main grid, drops the pin, so it lands wherever its rules put it. Sections
   claim items from every bag the window shows except the keyring, the reagent bag included, so an item Sort moves
-  to another bag stays in its section; the reagent bag's rows, right below the main grid, show only what no
+  to another bag stays in its section; the reagent bag, under its own name below the main grid, shows only what no
   section claimed. With no
   sections, By Bag is the one grid it always was. While the window is open the layout stays still: a used-up item
   leaves its slot where it is, and the layout is placed again only when a changed slot's item belongs to a
