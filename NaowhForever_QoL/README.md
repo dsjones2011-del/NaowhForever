@@ -140,6 +140,8 @@ NaowhForever_QoL/
     DeleteConfirm.lua   Type DELETE For You, and the Looting card
     LockboxData.lua     the Lockpicking skill each lockbox needs (ns.LockboxSkills), generated
     Lockboxes.lua       Lockpicking Skill on lockbox tooltips
+    OpenContainers.lua  Open Containers, the clams, crates and coin purses in your bags opened for you
+    ItemUses.lua        Item Uses, what an item in your bags is still for on its tooltip
     QuestSellPrice.lua  Quest Reward Sell Price on quest reward tooltips
     Durability.lua      the low durability warning
     LootConfirm.lua     Skip Bind on Pickup Confirmation
@@ -628,6 +630,10 @@ NaowhForever_QoL/
 - The Forever bank is the character bank tabs; a tab not bought has no slots.
 - The bank is scanned while Alt Item Counts or the Loot Feed's Count Bank Items is on, the bags only for
   Alt Item Counts: the Loot Feed counts the bags itself.
+- Alt Item Counts also counts worn gear and your auctions. It asks for the auctions two seconds after the auction
+  house opens or you last post or cancel, and not at all when another part of NF or the game's own tab asked
+  first. An auction counts until its time is up; one sold sooner counts until your next visit. Guild banks are the
+  ones Bags saved, for the guilds your characters on this realm are in, and are left out of Total owned.
 - The loot session counts kills from `PARTY_KILL`, since the combat log is closed on Forever: it counts
   killing blows by you and your group, not mobs that die to others.
 - Keep Farm History stores each finished session per character in `account.lootFeedHistory`: running totals,
@@ -674,7 +680,7 @@ NaowhForever_QoL/
   moved. A row opens an NF window: Characters, Find searching for mailboxes for your own mail (the nearest
   first, a click from a waypoint), or the Shopping List; it never opens the game's own windows.
 - Alt Item Counts are added to a tooltip only when some of the item is somewhere other than the
-  bags you are looking at.
+  bags you are looking at or what you wear.
 - Auction Prices keeps one price table per auction house (realm and faction), as prices differ;
   the key is worked out once because it is read on every item tooltip.
 - Random-suffix gear ("of the Bear") also keeps a price per variant: `house.suffixes`, item ID to the
@@ -2201,6 +2207,25 @@ NaowhForever_QoL/
 - Not yet checked in the client: that Forever still ranks Lockpicking as a skill rogues raise by picking locks,
   not by level.
 
+### Open Containers
+- What counts is the game's own `hasLoot` on the slot, so nothing is listed by hand and a container Forever adds works
+  the day it appears. A box whose tooltip still says Locked waits until it is picked. Quest items, items you protect
+  in Bags and items marked as junk are left alone, so Protect is how you keep one closed.
+- `UseContainerItem` does whatever a right-click would, so at a vendor it sells, at a mailbox it attaches and in a bank
+  it deposits. Every one of those is asked about right before each use (`AtWindow`), by the window and by the game's
+  own interaction, since a bag or vendor addon may hide the window. Gossip, quest and flight windows wait too, as
+  the loot window would close them.
+- It also waits for combat, stealth, a cast or channel, a loot window, something on the cursor and a spell looking for
+  its target, which a use would hit. While it waits it listens for each of those to end (`WAKES`), and only then.
+- One container opens at a time, half a second after the last bag change. With Auto Loot off, what is in it is taken
+  too (`isFromItem` on LOOT_OPENED), but only from one this opened, and within `GIVE_UP` seconds of the use: one that
+  failed to open must not have the next box you open by hand emptied.
+- It counts as opened when you have fewer of it, and a count that rose meanwhile, as one more looted makes it, is not
+  held against it. One that isn't gone after two tries, such as one that needs a higher level or holds something you
+  can't carry two of, is left until you reload or change the setting, and the next container is tried meanwhile.
+- Free Slots Needed counts plain bags only, as a quiver or herb bag takes little of what comes out.
+- Not yet checked in the client: that a wrapped gift doesn't count as having loot.
+
 ### Quest Item Info
 - No table in the game or the addon says which quest an item is for, so the links are learned while the quest is in
   your log: its item objectives (an objective's text holds the item's name), its usable item
@@ -2237,6 +2262,30 @@ NaowhForever_QoL/
   if the item moved or a quest it is for is no longer handed in, nothing is picked up and the list is rebuilt. If
   the delete does not take, the item stays on the cursor with a message to drop it outside the bags, where the
   game asks as usual.
+
+### Item Uses
+- It answers "can I get rid of this?" for an item in your bags or bank, so it adds lines only to a tooltip opened
+  from a bag slot (`GetBagItem`), never at a vendor, in the Auction House or on a link, and nothing in combat.
+- What counts as a use: a quest that needs it (the Quest List's data, the links Quest Item Info learned, and the
+  quest the item starts), a recipe (`ReagentUses.Best`: one you know, else one an alt knows, else how many use it),
+  a spell you know that takes it (Restock's reagents), a profession tool (Bag Space's list), a gear set, your BiS
+  lists. A quest of another class, faction or profession, or one closed to you, is not a use, nor is one the Quest List
+  leaves out as not in Forever (`Q.Listed`), unless it is in your log or handed in.
+- "No quest or recipe we know of needs this" is all it ever says against an item, never that it is safe to delete:
+  the data does not know every vendor or event turn-in. It shows only on trade goods and miscellaneous items, and
+  only while both the quest and the recipe data are there; gear, consumables, spell reagents, and anything you can
+  use, open, unlock or hand in get no such line. In build 71619's item list 412 trade goods have a use in the
+  data; those without one are mostly supply crates, clams, tools and items with a Use.
+- A quest item with no known quest says just that. The game abandons a quest whose given item is destroyed.
+- A line another feature already shows is left out: Quest Item Info's quests, Loot Intelligence's recipes and main BiS
+  list, the BiS List's Show on Tooltips, and a quest the Quest List's Quest Tooltips name. Those name a quest only while
+  this item's own objective is unfinished, so once you have enough of it the line comes from here (`QuestListNames`).
+- The first tooltip loads the quest and recipe data (Discovery Data and Professions Data), so it takes a moment
+  longer. An answer is kept for a second, as the game rebuilds an open bag tooltip several times a second.
+- The tooltip post-call is added the first time the switch is on and returns at once while it is off: a post-call
+  cannot be taken back.
+- Not yet checked in the client: whether the game already names an item's gear sets on its tooltip. If it does, the
+  Gear set line is left out.
 
 ### Quest Reward Sell Price
 - Forever's quest reward tooltips (`C_TooltipInfo.GetQuestLogItem` in the quest log, `GetQuestItem` at the quest
@@ -2374,6 +2423,8 @@ NaowhForever_QoL/
 ### Roll Bars
 - It restyles Blizzard's own GroupLootFrame1-4 in place (hooks on `GroupLootFrame_SetupItemDisplay` and `GroupLootContainer_Update`) rather than drawing its own, so the roll buttons stay Blizzard's. `GroupLootContainer` is a managed bottom frame and is never moved: the frames are anchored to Roll Bars' own anchor instead, which sits on the container until the player moves it. Blizzard places the container only once it first shows a roll, so until then the anchor uses `DEFAULT_Y`.
 - Everything Roll Bars changes on a frame is put back when it is turned off: the regions it moves are snapshotted the first time it styles a frame.
+- On the Forever skin the countdown is centred until a place is picked, as the frame's border covers the bar's right end, and the background is the theme's until a color is picked. The Naowh skin keeps the stored values.
+- With Icon Border on Item Quality the Forever skin fits the game's icon frame to the icon. Turning Roll Bars off always sets its own place and size again, as Icon Border can have been changed since.
 - The roll counts and who rolled come from the loot history (`LOOT_HISTORY_UPDATE_DROP`, `C_LootHistory.GetSortedInfoForDrop`), matched to a popup by its link the first time it shows, as picks made before it showed are already in the history. Every ID, link and name is checked with `issecretvalue` first.
 - The hover lists a button's picks by roll, highest first, with main-spec Need above off-spec Need as the game ranks them; the history's `isWinner` gets Blizzard's own loot history checkmark (`lootroll-icon-checkmark`). A pick the history has no roll for yet keeps its blank or "off spec".
 - Blizzard hides its popup as soon as you pick, or when the roll ends. With Show Winner on, a copy of it stays in the stack until the history names a winner, then shows "Won by" for Winner Time. A popup hidden only because the whole UI was (Alt+Z, a cinematic) is still shown, so it is left alone.
@@ -2612,6 +2663,19 @@ NaowhForever_QoL/
   when the effect is released. Effect Height (`giverOffset`, pixels, 0 by default) moves a giver's effect from the
   same anchor an object's uses, since a plate over a creature's head sits at a different height than one over an
   object. Both apply on the next frame, like the other settings.
+- Platynator draws its own health bar, health text and level. With Hide Health Bar and Level on, Glimmer
+  fades those parts and the elite marker and target arrows that would otherwise float beside the missing bar.
+  It matches parts by role because profiles can reorder them. It leaves the name alone and restores each
+  part's previous opacity when the highlight ends.
+- Clicking a giver or turning the camera can briefly clear the interaction target. Glimmer waits up to
+  700 ms before restoring the bar in that case. It prepares both Platynator layouts and checks the plate
+  again after a target change. When the game removes a plate, Glimmer restores it immediately for reuse.
+  If the same giver returns within 700 ms, a matching unit GUID lets Glimmer hide the bar before the
+  quest cursor returns.
+- At maximum interaction range, the quest cursor can appear after the nameplate. Glimmer checks again
+  after 150 ms so the player need not move closer. Overlapping events share one pending check.
+  When the giver and cursor return together, Glimmer reuses the parts it found during that event and
+  still checks the next frame for a late redraw.
 - Corpses with Loot (`corpse`, off by default) lights a corpse that still has loot for you: the soft target is
   dead (`UnitIsDead`) and `CanLootUnit` on its GUID says it has loot and that you may take it. Loot that is
   someone else's leaves it dark. With the option off, no unit is read as a corpse.

@@ -175,7 +175,7 @@ function ns.Lower(text)
     return (text:lower():gsub(LATIN_CAPITAL, LatinLower))
 end
 
-ns.CODE_BUILD = "3.2.0"
+ns.CODE_BUILD = "3.3.0"
 
 ns.THEME = {
     bg     = { r = 0x19 / 255, g = 0x1b / 255, b = 0x1d / 255 },
@@ -780,7 +780,14 @@ local function ClampOffscreen(frame, w, h)
     frame:SetClampRectInsets(w * OFFSCREEN, -w * OFFSCREEN, 0, h * OFFSCREEN)
 end
 
+function ns.WindowsOnScreen()
+    local on = ns.AccountSettings().windowsOnScreen
+    if on == nil then return ns.FEATURES.account.windowsOnScreen end
+    return on
+end
+
 function ns.AllowOffscreen(frame)
+    if ns.WindowsOnScreen() then return end
     ClampOffscreen(frame, frame:GetWidth(), frame:GetHeight())
     frame:HookScript("OnSizeChanged", ClampOffscreen)
 end

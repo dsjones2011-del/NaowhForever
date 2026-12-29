@@ -27,7 +27,7 @@ local S = UI.ModuleSettings("qol", {
     coTankDebuffStacks = true, coTankDebuffStackSize = 10, coTankDebuffTooltips = false,
 
     deleteConfirm = F.deleteConfirm, lootConfirm = F.lootConfirm, lootBindConfirm = F.lootBindConfirm,
-    lockboxSkill = F.lockboxSkill, questSellPrice = F.questSellPrice,
+    lockboxSkill = F.lockboxSkill, openContainers = F.openContainers, openContainersFree = 3, questSellPrice = F.questSellPrice,
     questAccept = F.questAccept, questTurnIn = F.questTurnIn, questGossip = F.questGossip, questRewardPicks = F.questRewardPicks,
     questSkipGrey = F.questSkipGrey, questSkipModifier = "ALT", questModifierMode = "SKIP",
     gossipAuto = F.gossipAuto, gossipModifier = "ALT", gossipModifierMode = "SKIP",
@@ -44,7 +44,7 @@ local S = UI.ModuleSettings("qol", {
     muteGhostWolf = F.muteGhostWolf, muteChicken = F.muteChicken,
     questProgress = F.questProgress, questProgressFinished = false,
     questLinkLevels = F.questLinkLevels,
-    questItemInfo = F.questItemInfo,
+    questItemInfo = F.questItemInfo, itemUses = F.itemUses,
     questShare = F.questShare,
     combatTimer = F.combatTimer, combatTimerInstanceOnly = false, combatTimerChat = true,
     combatTimerSticky = false, combatTimerHidePrefix = false, combatTimerBackground = "none",

@@ -42,14 +42,18 @@ Shared/
                    Baganator's and Bagnon's, for the marks painted on them (Bag Marks, Junk Marker), and
                    which other bag addon is loaded (Bags.OtherAddon), the one the Bags module steps aside for.
                    Reads account locks for NF actions even with Bags unloaded (ns.ItemLocked, ns.LockedJunk).
-  Game/Inventory.lua what each character holds in its bags, bank and mail as last seen, by GUID, kept only while
+  Game/Inventory.lua what each character holds in its bags, bank and mail, wears and has at auction as last seen, by GUID, kept only while
                    a reader asks for it (Shared.Inventory.Want): Alt Item Counts, the Loot Feed's bank count,
                    Bag Worth's bank and Professions' Gather; it moved them off `alts` and `marketBank`, which it
                    copies in once and leaves in place
   Game/Search.lua   the item search language (Shared.Search.Matcher): words (name, type, slot, section and
-                   set names), quality, flags such as boe, junk or locked, ilvl>40, & | and !, parsed once into
-                   a test of an item's facts; the Bags windows and their own sections use it. A typed | reads
-                   back from the game's edit box as ||, so || means | too
+                   set names), one of them only (name:, type:, slot:, set:, tip:, or name= and the like for the
+                   whole of it), quality>=rare, flags such as boe, junk or locked, ilvl>40, ilvl:20-40,
+                   price>1g50s, "quotes", & | ! and brackets, parsed once into a test of an item's facts; the
+                   Bags windows and their own sections use it. Search.Parse gives the parts and what it couldn't
+                   read, and Search.Write turns parts back into text. Search.Derive gives a flag that is worked
+                   out only when a search asks (newlook). A typed | reads back from the game's edit box as ||,
+                   so || means | too
   Game/Consumables.lua your best food and drink in your bags (ns.BestFoodAndDrink), the healthstones,
                    healing and mana potions, best first (ns.HEALTHSTONES, ns.HEALING_POTIONS,
                    ns.MANA_POTIONS), the food spells and Well Fed buffs (ns.FOOD_SPELLS, ns.WELL_FED),
@@ -1072,6 +1076,9 @@ What a comment in the code used to say, in short. The house rules behind it are 
   drawn, as a 15px frame does not fit a 2px line. The part ahead (the XP of completed quests) is
   the same gold fill, dimmed: a flat yellow strip on the textured bar read as pasted on. The
   Journey card shows one segment per step, so each step is its own small cast bar.
+- `Parts.ForeverStatusBar(bar)` puts a StatusBar that already has a `Background` texture (the game's
+  roll timer) on the same track, fill and frame. It answers the frame, made once, or nil when this
+  client lacks the art.
 - The micro menu's pieces, for the Top Bar's framed Bar Styles: `Parts.ForeverContainer` (its
   container, cut into nine with its dark middle) and `Parts.ForeverMicroButton` /
   `Parts.ShowForeverMicro` (a button's micro menu art, pressed while held, and its hover inside
@@ -1133,7 +1140,7 @@ Edit Mode template or touches `EditModeManagerFrame`: the art goes on our own fr
   `Blizzard_EditMode/Shared/EditModeTemplates.xml`, uses the same `UI-CheckBox-*` files). Snap
   lines were already one screen pixel, so they are lighter instead: `FOREVER_GUIDE_RGB` at
   `FOREVER_GUIDE_ALPHA`, not the orange.
-- The inventory store (`Game/Inventory.lua`) is one copy of every character's bags, bank and mail, so Alt Item
+- The inventory store (`Game/Inventory.lua`) is one copy of every character's bags, bank, mail, worn gear and auctions, so Alt Item
   Counts, Bag Worth and the Bags module read the same thing. It records only the places some reader has asked
   for with `Inventory.Want`, and makes its event frame on the first ask, so with none of them on it costs nothing.
 - Records are keyed by character GUID. The old `alts` counts had only a name, so they come across as
