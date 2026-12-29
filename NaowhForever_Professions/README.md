@@ -349,9 +349,23 @@ Each layer uses only the ones above it, or reads a later one's table at call tim
   profession, trainer and merchant windows with the D-pad from secure code, which the invisible
   window under ours, the docked tabs and cards, and our hooks on those windows would taint.
 - Anything another addon builds on Blizzard's window inherits its zero alpha, so it is hidden behind
-  ours. The settings card names the ones known to do that (SkillUp Forever, AllTheThings) when they are
-  loaded and says to turn Professions off to use them. Their frames are laid out for Blizzard's window,
-  so they are not shown over ours.
+  ours. The settings card names the ones known to do that (AllTheThings) when they are loaded and says to
+  turn Professions off to use them. Their frames are laid out for Blizzard's window, so they are not shown
+  over ours.
+- SkillUp Forever, Commissions Forever and Tradewind Forever add their tabs through the ForeverCore library.
+  It puts the picked tab's page over ours, but ours is toplevel, so the game draws it over that page. Once
+  `ForeverCore.ProfessionTabs.Selected()` names a page ours stays out of the way and Blizzard's window shows
+  it. Keep it that way: SkillUp's Craft button clicks Blizzard's Create, and with ours open its PreClick
+  would craft the recipe selected in ours. ForeverCore widens Blizzard's window for its pages, so
+  `OnSizeChanged` is what notices one, and that window is moved back onto the screen if it no longer fits.
+- Ours stays out of the way when that page hands back to Blizzard's by itself: SkillUp's Craft only works once
+  its recipe is selected in Blizzard's list, so clicking a recipe on its route opens that list. A click on a
+  profession tab, another profession or closing the window brings ours back. For another profession we call
+  ForeverCore's `ShowNative`, as Commissions and Tradewind keep their page selected and its tab would then do
+  nothing when clicked. In combat ForeverCore holds its page back until combat ends, so ours stays up till then.
+- SkillUp's numbers on Blizzard's own recipe list stay hidden behind ours. Its Craft button can open greyed out
+  when Blizzard's page already has its recipe selected, as it read Create while set for our recipe; clicking
+  the recipe on its route and going back clears it. Refreshing Blizzard's page for it from here would taint it.
 - TradeSkillMaster's TSM button is one of those, so our title bar has its own TSM button (Tsm.lua), which
   runs TSM's `/tsm crafting`. Ours is hidden before that runs: TSM moves Blizzard's window off screen,
   and our SetPoint hook on it would otherwise drag it back to our window. While
@@ -797,6 +811,9 @@ Each layer uses only the ones above it, or reads a later one's table at call tim
 - Holding that layer makes a window protected, so it is a child of its button only out of combat: it is
   lifted onto UIParent on PLAYER_REGEN_DISABLED, the last moment that is still allowed, and put back on
   PLAYER_REGEN_ENABLED. In combat the plain button takes the click and a craft in a form fails as before.
+- That layer makes the Crafting Queue protected on a druid only, so its keyboard is on a child
+  (`Parts.KeysLayer`): on the window itself it kept every key, and only druids could not move, chat or use
+  a keybind with the queue open. The profession window takes no keyboard, so it needs none.
 - The layer passes hover through to its button (SetPropagateMouseMotion) and forwards the press, so the
   button looks the same. It acts on the mouse-up only (both registered, `useOnKeyDown` false, as
   Disenchant All) and does nothing while its button is disabled: PreClick clears its type.
@@ -1095,7 +1112,7 @@ Each layer uses only the ones above it, or reads a later one's table at call tim
 - The clicked copy is remembered in PreClick: an item lock during the click redraws the window and
   arms the next copy before PostClick runs.
 - The window holds that secure button and so is protected: it opens out of combat only, and closes on
-  PLAYER_REGEN_DISABLED, the last moment it still may.
+  PLAYER_REGEN_DISABLED, the last moment it still may. Its keyboard is on a child (`Parts.KeysLayer`).
 - Disenchant takes Uncommon to Epic weapons and armor; shirts and tabards never. The skill an item
   needs is left to the game (the refused-item skip), not a table: Forever's may differ from classic's.
 - Right-click keeps one copy, by its item GUID (`profDisenchantKeepCopy`), which stays the same when it
