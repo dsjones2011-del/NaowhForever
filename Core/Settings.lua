@@ -206,7 +206,7 @@ local S = UI.ModuleSettings("qol", {
     destroyCheapestReagentBag = false,
     bagSpace = F.bagSpace, bagSpaceCount = 4, bagSpaceSize = 36, bagSpaceGrow = "RIGHT", bagSpaceReverse = false,
     bagSpaceMaxQuality = 2, bagSpaceJunkFirst = false, bagSpaceAuction = true,
-    bagSpaceProtect = true, bagSpaceFreeBelow = 0, bagSpaceHideCombat = true,
+    bagSpaceProtect = true, bagSpaceShards = false, bagSpaceShardsKeep = 20, bagSpaceFreeBelow = 0, bagSpaceHideCombat = true,
     bagSpaceOnFull = true, bagSpaceShowFree = true, bagSpaceStack = true, bagSpaceOldFirst = false,
     bagSpaceTipVendor = true, bagSpaceTipAuction = true, bagSpaceTipDelete = true, bagSpaceTipIgnore = true,
     bagSpacePrices = true, bagSpaceBackground = "card",
@@ -405,6 +405,7 @@ local S = UI.ModuleSettings("qol", {
     waypointZygor = F.waypointZygor, waypointPolestarStops = true,
     waypointObjectives = F.waypointObjectives,
     waypointDownArrows = F.waypointDownArrows,
+    waypointMetric = F.waypointMetric,
 })
 ns.QoLSettings = S
 local OpenMap = ns.Shared and ns.Shared.OpenMap

@@ -194,6 +194,7 @@ ns.FEATURES = {
         waypointZygor = false,
         waypointObjectives = false,
         waypointDownArrows = false,
+        waypointMetric = false,
     },
     topBar = {
         enabled = true,
@@ -412,6 +413,7 @@ ns.FEATURES = {
         enabled = false, squareIcons = false, specialtyColors = false, mainFree = true, quickActions = false,
         questLast = false, compactHeader = false, quickShortcut = false, showReals = false,
         splitSets = false, combineStacks = false, markLook = false, holdPlaces = false,
+        withCharacter = false,
     },
     glimmer = {
         enabled = false,

@@ -1422,6 +1422,16 @@ NaowhForever_QoL/
   Uncommon and better go on the cursor, where dropping them brings up the game's prompt (type
   DELETE for Rare and up). A quest item takes a second Ctrl-click within 5 seconds: a warning,
   not a popup, since the delete must come straight from the click.
+- Extra Soul Shards First (Ns asked for it: a Destruction warlock's bags fill up mid-dungeon, and the game
+  asks for a confirmation per shard). A shard sells for nothing, so the row never offered one. The ones
+  over the number to keep are offered whatever the quality limit and Protect Needed Items say, ahead of
+  everything, as the player asked for them; the Ignore List and an account lock still keep them. The
+  count is all you carry, a soul bag's too, but only plain bags are read, so a soul bag's shards stay.
+  It is one Ctrl-click a shard, with no chat line each: `DeleteCursorItem` deletes one item per click,
+  so no addon can clear them by itself. A shard still locked by the last delete uses up its place, so a
+  scan in between never offers one of the shards to keep. Once the last extra shard is gone the cheapest
+  item slides under the cursor, so for 2 seconds after a Ctrl-click on a shard nothing else is deleted,
+  and each click in that time starts the wait again.
 - The ignore list keeps the time each item was ignored, so it shows the newest first (an entry
   without a time sorts last). An item dropped or clicked onto its drop zone is ignored and goes
   straight back to its bag; the zone lights up while an item is held over it. Its rows' X shows
@@ -2333,6 +2343,12 @@ NaowhForever_QoL/
 - Ctrl-click hides the bags icon until you leave the Plaguelands (`skipped`), and the worn icon like the others.
 
 ### Waypoint Pin
+- Use Metric Units starts off. It shows whole meters below 1 km and kilometers to one decimal place on
+  the pin and Navigator Bar. Fade Up Close and Arrival Distance show and accept whole meters.
+  The game reports yards, so both thresholds stay stored in yards. Switching units leaves walking
+  time and the actual fade and arrival distances unchanged.
+  A distance set in meters can fall between five-yard marks. In that case the yard slider uses
+  one-yard steps so it can show the nearest yard.
 - Quest Objectives and Downward Arrows are independent switches, initially off. Objectives come from the tracked quest or guide context and refresh on quest-log changes, which do not bring back a pin that went inside the quest's area. The three chevrons use the existing shared arrow art and disappear in off-screen and arrival modes.
 - Follow RestedXP is initially off and uses the shared guide waypoint feed. Guide destinations skip our manual-pin auto-clear; if native navigation ends at arrival, the pin waits for the next guide destination. RestedXP's own arrow stays shown throughout. A manual pin temporarily takes priority until the next guide destination.
 - Follow Polestar is initially off and uses the same feed, from Polestar's public `Polestar.Nav.API` (Core/Integrations/Polestar/README.md). Polestar's Next Stop, on with it, pins the end of the leg Polestar's arrow is on (the flight master, then the landing) rather than the end of the trip.
