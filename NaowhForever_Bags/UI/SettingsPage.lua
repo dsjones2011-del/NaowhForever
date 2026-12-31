@@ -52,6 +52,14 @@ local function WhyNotGrouped()
     return B.On() and NOT_GROUPED or OFF
 end
 
+local function ShowsNew()
+    return not B.Categories.Hidden("new")
+end
+
+local function SetShowsNew(on)
+    B.Categories.SetHidden("new", not on)
+end
+
 local function Headline()
     local other = B.Other()
     if other then return TEXT_STEPPED:format(other) end
@@ -89,8 +97,12 @@ page:Card({
           help = "Gives each of your equipment sets its own section." },
         { key = "holdPlaces", label = "Hold Places", toggle = true, needs = Grouped, why = WhyNotGrouped,
           help = "An item you sell or use leaves a gap until you close your bags, so your next click can't hit the wrong one." },
+        { key = "catHidden", field = "new", label = "Show New Section", toggle = true, get = ShowsNew, set = SetShowsNew,
+          needs = Grouped, why = WhyNotGrouped, help = "Turn it off to put what you pick up straight into its usual section." },
         { key = "newKeep", label = "Keep New Items", choice = NEW_KEEPS, needs = Enabled, why = OFF,
           help = "How long items stay new once you've seen them. Clear beside New ends it early." },
+        { key = "newKinds", label = "Only New Kinds", toggle = true, needs = Enabled, why = OFF,
+          help = "More of an item you already carry, such as a soul shard, stays out of New; gear always counts." },
         { key = "columns", label = "Columns", slider = { B.C.MIN_COLUMNS, B.C.MAX_COLUMNS, 1 }, needs = Enabled, why = OFF,
           help = "Sets how many slots fit in a row." },
         { key = "barMode", label = "Bag Bar", choice = BAR_MODES, needs = Enabled, why = OFF,
@@ -195,6 +207,8 @@ page:Card({
           help = "Sets the gap between slots." },
         { key = "foldEmpty", label = "Fold Empty Slots", toggle = true, needs = Enabled, why = OFF,
           help = "Shows your empty slots as one tile with a count instead of every slot." },
+        { key = "hideEmpty", label = "Hide Empty Sections", toggle = true, needs = Enabled, why = OFF,
+          help = "The sections you made stay out of sight until something goes in them." },
         { key = "combineStacks", label = "Combine Stacks", toggle = true, needs = Enabled, why = OFF,
           help = "The bag window shows each item once with the count of all its stacks, and soul shards as one." },
         { key = "fillTopDown", label = "Fill From the Top", toggle = true, needs = Enabled, why = OFF,
