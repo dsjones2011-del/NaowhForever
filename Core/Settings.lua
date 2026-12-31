@@ -27,6 +27,7 @@ local S = UI.ModuleSettings("qol", {
     coTankDebuffStacks = true, coTankDebuffStackSize = 10, coTankDebuffTooltips = false,
 
     deleteConfirm = F.deleteConfirm, lootConfirm = F.lootConfirm, lootBindConfirm = F.lootBindConfirm,
+    autoGreed = F.autoGreed,
     lockboxSkill = F.lockboxSkill, openContainers = F.openContainers, openContainersFree = 3, questSellPrice = F.questSellPrice,
     questAccept = F.questAccept, questTurnIn = F.questTurnIn, questGossip = F.questGossip, questRewardPicks = F.questRewardPicks,
     questSkipGrey = F.questSkipGrey, questSkipModifier = "ALT", questModifierMode = "SKIP",
@@ -299,6 +300,7 @@ local S = UI.ModuleSettings("qol", {
     hideErrors = F.hideErrors, hideTutorials = F.hideTutorials, hideScreenshot = F.hideScreenshot,
     minimapButtons = F.minimapButtons, minimapButtonsClose = 5,
     skipCinematics = F.skipCinematics,
+    moveAlerts = F.moveAlerts, moveAlertsPos = { point = "BOTTOM", relPoint = "BOTTOM", x = 0, y = 148 },
     hideAlerts = F.hideAlerts, hideEventToasts = F.hideEventToasts, hideZoneText = F.hideZoneText,
     hideBagBar = F.hideBagBar, hideDrunk = F.hideDrunk,
     cursorClip = F.cursorClip,
