@@ -844,7 +844,7 @@ do
     check("a subzone not known keeps the wing you were last in",
         J.Current()[1].key == "ScarletMonasteryCathedral")
     state.instance = nil
-    J.Current()
+    J.ForgetWing()
     state.instance = { id = 189, name = "Scarlet Monastery" }
     check("and after leaving, a subzone not known: the first wing",
         J.Current()[1].key == "ScarletMonasteryGraveyard")
@@ -859,7 +859,6 @@ do
     check("and wins over the map", J.Current()[1].key == "ScarletMonasteryLibrary")
     check("so does a boss", J.SawNpc(3976) and J.Current()[1].key == "ScarletMonasteryCathedral")
     state.instance = nil
-    J.Current()
     J.ForgetWing()
     state.instance = { id = 189, name = "Scarlet Monastery" }
     check("and after leaving it is forgotten", J.Current()[1].key == "ScarletMonasteryGraveyard")
@@ -887,7 +886,6 @@ do
     end
     check("Dire Maul's wing mobs are the Journal's bosses, each in its wing", matched and listed == 0)
     state.instance = nil
-    J.Current()
     J.ForgetWing()
     state.subzone, state.standingOn = nil, nil
     check("each wing's quests: the Library's books", #J.Get("ScarletMonasteryLibrary").quests.quests == 5
@@ -1388,8 +1386,46 @@ do
     j.Enter(DIRE_MAUL)
     check("nor with no position to read", j.Wing() == "DireMaulEast")
     j.Leave()
+    for _, door in ipairs({ { "ScarletMonasteryCathedral", 85.29, 30.28 }, { "ScarletMonasteryGraveyard", 84.80, 30.31 },
+        { "ScarletMonasteryArmory", 85.70, 31.85 }, { "ScarletMonasteryLibrary", 85.38, 32.46 },
+        { "ScarletMonasteryLibrary", 85.42, 32.36 } }) do
+        j.Enter(SCARLET, door[2], door[3])
+        check("in by Scarlet Monastery's door at " .. door[2] .. ", " .. door[3] .. ": " .. door[1], j.Wing() == door[1])
+        check("and the run is that wing's too", j.Run() == door[1])
+        j.Leave()
+    end
+    j.Enter(SCARLET, 85.38, 32.46)
+    j.state.subzone = "Training Grounds"
+    j.Fire("ZONE_CHANGED")
+    check("a room of another wing puts a wrong door right", j.Wing() == "ScarletMonasteryArmory"
+        and j.Run() == "ScarletMonasteryArmory")
+    j.state.subzone = ""
+    j.Fire("ZONE_CHANGED")
+    check("and the next room with no name keeps it", j.Wing() == "ScarletMonasteryArmory")
+    local again = Journey(j.state.account)
+    again.state.instance = SCARLET
+    again.Fire("PLAYER_ENTERING_WORLD", false, true)
+    check("through a reload too", again.Wing() == "ScarletMonasteryArmory" and again.Run() == "ScarletMonasteryArmory")
+    j.Fire("ENCOUNTER_START", 450, "High Inquisitor Whitemane", 1, 5)
+    j.state.subzone = "Training Grounds"
+    check("a boss pulled wins over a room", j.Wing() == "ScarletMonasteryCathedral")
+    j.state.subzone = ""
+    j.Leave()
+    j.state.standingOn = 305
+    j.Enter(SCARLET, 84.80, 30.31)
+    check("and the map read inside over the door, as for a summon beside one", j.Wing() == "ScarletMonasteryCathedral")
+    j.state.standingOn = nil
+    j.Leave()
+    j.Enter({ id = 229, name = "Blackrock Spire" }, 41.1, 95.3)
+    check("Blackrock Spire's halves share one door, so it names none", j.Wing() == "LowerBlackrockSpire")
+    j.state.subzone = "Hall of Binding"
+    check("and a room names Upper", j.Wing() == "UpperBlackrockSpire")
+    j.state.subzone = "Skitterweb Tunnels"
+    check("and then Lower again", j.Wing() == "LowerBlackrockSpire")
+    j.state.subzone = ""
+    j.Leave()
     j.Enter(SCARLET, 83.9, 31.6)
-    check("Scarlet Monastery's wings share one door spot, so it names none", j.Wing() == "ScarletMonasteryGraveyard")
+    check("summoned into Scarlet Monastery from outside its doors: the first wing", j.Wing() == "ScarletMonasteryGraveyard")
     j.state.subzone = "Crusader's Chapel"
     check("and its rooms still do", j.Wing() == "ScarletMonasteryCathedral")
     j.state.subzone = ""
