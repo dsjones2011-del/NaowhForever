@@ -129,8 +129,8 @@ NaowhForever_DungeonJournal/
     Home.lua           New Layout's first page: every dungeon, or every raid on the Raids tab, as a card on its painting, grouped by your level
     FactionList.lua    the window's list on the Reputation and PvP tabs
     FactionHome.lua    New Layout's Reputation page: every faction as a card under its group
-    Recent.lua         Recent on the window's title bar, not in New Layout: this character's latest kills and loot
-    FavouritesPanel.lua Favourites on the window's title bar, not in New Layout: each favourite, where it drops, a tick once you have it
+    Recent.lua         Recent on the window's title bar: this character's latest kills and loot
+    FavouritesPanel.lua Favourites on the window's title bar: each favourite, where it drops, a tick once you have it
     FiltersMenu.lua    the title bar's Filters icon and its menu
     FactionSwitch.lua  the Alliance and Horde switch beside the search
     RunsPage.lua       the Runs tab: your runs by dungeon or best times, the character's totals, and the picked run's times, splits, loot and the rest
@@ -668,7 +668,8 @@ in the pull request it opens.
   `"Ding,3,96,w,SHAMAN;Emmy,3,88,,DRUID"` (name, `Enum.EncounterLootDropRollState`, the roll, w
   on the winner, class). A kill's drops are one line per item: its link, a tab, its rolls;
   `given`, the items handed out under Master Loot, is kept the same way.
-- Kept per character too, `journalRuns`: up to `KEEP` (50) runs, oldest first, each `{ dungeon,
+- Kept per character too, `journalRuns`: the latest `KEEP` (50) runs and, beside them, the best finished run of
+  each dungeon and wing however old it is, since the best times are read from the runs; oldest first, each `{ dungeon,
   start, last, ended, leftAt, waiting, pulled, done, wing, partial, kills, copper, xp, deaths, trash, out, needWon,
   needLost, rolled, loot, team, entered, copy }`. `start` is when you came in and `pulled` the first pull; `waiting`
   is `true` until then, and the time counts from `pulled` (from `start` on runs kept before it). `kills` is encounter ID
@@ -743,6 +744,9 @@ in the pull request it opens.
   the skull counter opens it as the panel beside the window.
 - A jump to an item on the dungeon page (a search, Where It Drops) picks the item's boss and
   scrolls that boss's page to the item: the loot of every boss is hidden while one is picked.
+- New Layout's title bar holds the title, a Back link, the tabs, the search, Favourites, Recent and Filters. With
+  long translations or every extra tab on there is no room for all of it, so Favourites and Recent go when the
+  search would be under `BAR_SEARCH_MIN` wide (`PlaceSearch`).
 - New Layout's paintings and boss faces are the game's Encounter Journal art. Forever has no
   Encounter Journal tables but its client holds the files, so nothing is shipped: the file IDs
   come from retail's JournalInstance and JournalEncounterCreature tables, and only files a Forever

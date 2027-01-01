@@ -69,7 +69,8 @@ Core/
   AlertStack.lua       the Alerts group: alerts stacked under one Unlock Mode mover (ns.AlertStack)
 
   Pages.xml                         the pages that load after the Badges
-  Pages/PatchNotes.lua Patch Notes, each build's notes as a card
+  Pages/PatchNotes.lua Patch Notes, each release's notes as a card
+  Pages/ReleaseNotes.lua the newest releases' notes, written from CHANGELOG.md by the release (Tools/release/release.py)
   Pages/Credits.lua    Credits
   Onboarding/Setup.lua the onboarding's engine: each module's item, the picks (a profile, a skin, the modules)
                                     and their defaults, the summary's plan, Apply and Restore, a new character's profile
@@ -423,7 +424,8 @@ HUD Editor
   goes back on leaving, so a module that hid its frame by alpha meanwhile stays hidden. A mover bound
   while it is on is faded at once, and one bound again under its label hands the fade over.
 - Before each change by hand the editor keeps every element's spot and anchor (50 steps); a run of
-  arrow nudges to one selection is one step. Loading a layout is a change like any other.
+  arrow nudges to one selection is one step. Loading a layout is a change like any other. The steps
+  last until the editor closes: a fight only takes its keys and its selection away.
 - A module's resize grip sizes from its own corner, so the anchor leaves the frame alone until
   the grip lets go.
 - On the Forever skin the toolbar, the Elements list and the movers wear Blizzard's Edit Mode look
@@ -569,6 +571,9 @@ Waypoints
   outside a dungeon or raid to inside one, so it is done wherever you walked in. Every game
   waypoint placed since, a Journeys step included, drops it, and a waypoint set since by hand is
   left alone. A Journeys route or TomTom's arrow does not carry it.
+- A word `/nf` does not know says so, with the nearest command when it is a letter or two off
+  (`CalculateStringEditDistance`, the game's own). A module's command works after `/nf` too (`/nf journal`), and one whose
+  module is switched off names that module (`COMMAND_OWNERS`).
 - `/nf way` takes a zone's name (any case, from `Places.Zone`, which knows the zones of the world you
   are in) or a `#mapID` before the coordinates, or `here` for where you stand. Several `/way` lines in
   one message become one route, and one bad line places none of them.
