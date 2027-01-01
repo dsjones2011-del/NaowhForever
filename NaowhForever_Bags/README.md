@@ -30,9 +30,15 @@ Section controls where the item appears in a grouped view. Existing locks start 
   below or beside the bags.
 - In By Bag, a quiver or ammo pouch sits in its own area under your bags. **Show Ammo Bag** hides or shows that
   area, as Show Reagent Bag does for the reagent bag; click the bag in the bag bar to see it while hidden.
-  Click the count to fold or expand. Folded, each kind of ammo shows once with its total and the empty slots as
-  one tile, whether Combine Stacks is on or not; expanded, every slot shows. Drop ammo on the count to stow it in
+  Its title, such as Ammo (6/8), counts the slots in use. Click it to fold the area away, like any other section. Open,
+  it shows every slot, or each kind of ammo once with its total with Combine Stacks on. Drop ammo on the title to stow it in
   an ammo bag, on a stack with room or in the first free slot, with every stack that fits when it was a combined tile. The count covers only the slots left after custom sections.
+- **Combine Ammo Separately** (off by default) puts a - beside Ammo, in By Bag and By Type, that shows each kind of ammo
+  once, and a + that shows every stack again, whatever Combine Stacks is set to. Your ammo starts as Combine Stacks is, and stays as you
+  last set it here in both views.
+- Soul shards work the same way. In By Bag a soul bag has its own area, such as Soul Shards (12/20), under any ammo, and **Show Soul Bag**
+  hides or shows it. In By Type soul shards have a section of their own, after Ammo. **Combine Soul Shards Separately** (off by
+  default) puts a - or + beside both. A warlock has these switches in the More menu; every character has them in the settings.
 - **Open With Character Window** (off by default) opens your bags with your character window and closes them with it. Bags
   you had open already stay open.
 - **Top Up Bank** in the bank window deposits every item your bank already has some of. Protected items, quest items
@@ -69,6 +75,14 @@ Section controls where the item appears in a grouped view. Existing locks start 
   can learn it; faded, only another one can, and it isn't bound to you yet. `newlook` finds the same items in a search or a rule.
 - **Items You Can't Use** (off by default) gives a red icon to recipes you can't learn or already know, and to items
   that need a higher level or skill. Gear you can't wear is always red.
+- **Search Your Bags** is a key you can set, on the settings page or in the game's Key Bindings: it opens your bags if they are
+  closed and puts the cursor in the search box, with the last search selected to type over.
+- **Bank View** (off by default) gives the bank its own grouping, columns and section layout, and a By Type button in its
+  title. Each one follows the bags' until you change it for the bank. Sections and their rules are shared as before.
+- **Masque Skins** (off by default) lets Masque skin the items in the bag, bank and guild bank windows, under Naowh Forever in
+  its own options. It takes the place of Square Icons. Turning it off asks for a reload.
+- **Mark Corners** puts each mark in the corner or on the side you pick: item level, BoE, junk coin, padlock, looks, and the
+  BiS List's star and upgrade arrow. Marks in the same place stack.
 - `upgrade` in a search or a rule finds gear that is an upgrade by your Stat Weights, as the arrow in Bag Marks does, and
   `!upgrade` leaves it out. The ready-made rule **Soulbound, Not an Upgrade** collects old gear to sell.
 - Items you pick up stay in **New** until you close your bags, or for as long as **Keep New Items** says. **Clear**
@@ -117,6 +131,7 @@ NaowhForever_Bags/
     Takeover.lua          the game's bag keys open the window; the game's bag and bank frames are faded and let
                           clicks through
   View/
+    Skins.lua             Masque's skins on the item buttons (Bags.Skins)
     Button.lua            one item button on the game's bag button template, drawing it, its free-slots count
     Grid.lua              every bag's buttons, made once per slot, placed by the layouts, and the free slots any
                           item fits in (Bags.Grid)
@@ -214,6 +229,18 @@ NaowhForever_Bags/
 - The events are dropped at the first one after the setting, the module or the profile turns it off.
 - The BiS List's Bag Marks draw the item level when they are on. The window passes them the text size and
   the same warning color through `LevelFont` on the frame given to `Shared.Bags.AddOwn`.
+- Bag Marks and the Junk Marker paint a frame after the window draws, so they hand their marks to `PlaceMarks` on that same
+  frame, and `Arrange` places everyone's together. It always goes through them in the same order: a mark is only ever
+  anchored to one before it, as the game refuses two regions anchored to each other. With the level and star in their usual
+  corners, Bag Marks' own placement stands, since it lifts one above the other on slots too narrow for both.
+- Under a Masque skin (`View/Skins.lua`) a button drops the rounded mask the game puts on its art and NF's slot color, which
+  would show around a skin of another shape. The game resets an icon's crop with every new texture, so the skin's is
+  kept and set again. Masque sizes its art once, so a button is skinned again only when Slot Size changes. What a skin
+  moved isn't put back piece by piece: its own Disable and NF's switch both ask for a reload.
+- Masque only calls back for a change made in its options, not for a switch of its profile. So its `ReSkin` is hooked, which
+  runs for both: the crop is read there, when every icon has just been given it. A profile with the skin off skins nothing,
+  so the next draw notices. Masque hides an empty slot's icon and stops showing it again once off, so all are shown then.
+- The search key moves to the box a frame later. A box focused while the key is still going down types that key's letter.
 - None of the window's frames are protected, so it opens, lays out and grows in combat.
 - Main Bags Only is on by default: the reagent bag takes only reagents, so counting its slots as free made a
   full backpack look like it had room.
@@ -242,7 +269,7 @@ NaowhForever_Bags/
   up for it (`seats`, which slot's place each button stands in, until you sort). When the tile's stack is locked, as one put in a mail or a trade is, the tile stands on the next
   unlocked one (`stands`) in the same place, so another click uses that, and goes back if the first is taken out. It
   stays put while its stack is on the cursor or on its way to another slot, and during a sort. A stack dragged into a
-  mail was locked all along, so CURSOR_CHANGED, registered only with this on or your ammo folded, lays
+  mail was locked all along, so CURSOR_CHANGED, registered only with this on or your ammo combined, lays
   the window out when you let go.
   Closing the bags clears New on the stacks behind a tile too (`Layout.EachBehind`), and Bag Worth's number shows on
   the tile when the stack it belongs to is behind it (`Layout.Fronts`). Every tile is still a real slot,
@@ -254,22 +281,36 @@ NaowhForever_Bags/
   the drop and puts it on a stack with room or in an empty slot. That button isn't there for the tile you picked up.
   It is only for the bag window: in the bank you pick stacks to withdraw. While it is on, the window lays out again on
   every bag change, as By Type always does, so the total is never stale.
+- `ammoStacks` and `soulStacks` are what the sign on Ammo and on Soul Shards last said: `joined`, `apart`, or empty to follow Combine
+  Stacks. `Once` reads them, and ignores one while its switch is off. `POUCHES` in `Layout.lua` holds what differs between the two.
+- A folded By Type section counts kinds of item, a stackable one once however many stacks you carry, so the number is the
+  same with Combine Stacks on or off. Soul shards count one each, as Soul Shards (1) would look like you had one left. By Bag's titles count slots.
+- A section order saved before there was a Soul Shards section gets it after Ammo (`after` in `BUILT_IN`), not under Junk.
 - Sort is NF's own (`Rules/Sorter.lua`): it merges part stacks (splitting off just enough when two won't fit in
-  one, as the game swaps them otherwise), packs the plain bags to the front (from the last slot
-  back with Start From the Last Bag on), then fills each special bag with what
+  one, as the game swaps them otherwise), then fills each special bag with what
   its type takes (`C_Item.GetItemFamily` against the bag's family; the reagent bag takes crafting reagents) and the
-  plain bags with the rest in order. What is in the reagent bag stays there, sorted among itself, even an item
+  plain bags with the rest in order (from the last slot back with Start From the Last Bag on). What is in the reagent bag stays there, sorted among itself, even an item
   the game doesn't flag as a crafting reagent (soul shards); from outside, only crafting reagents fill its free slots.
   Forever's reagent bag slot also holds profession, ammo and soul bags. Those report a family there and a reagent
   bag reports 0, so one with a family is filled by its type like any other special bag.
   `GetItemFamily` on a bag gives what it holds, so a spare one is kept out by its item class. Each pass sends every move whose slots no other move touches, then waits for
   `BAG_UPDATE_DELAYED` and the locks to clear before reading the bags again, as the bags still show the old
-  layout until then. A pass that changes nothing three times running stops it and names the item. It never moves an item into a bag that refuses it,
+  layout until then. Each wait is most of a sort's time, so it takes as few passes as it can: the items out of place
+  form loops, each belonging in the next one's slot (`Loops`), and moving a whole loop on by one is the same as
+  flipping it twice, each flip trading pairs of slots that don't touch each other. So full stacks are in order in two
+  passes however many there are (`Arrange`, then `Finish`). When a special bag refuses an item one of the flips would
+  put there, `Turn` tries the loop's other flips, and if none fits, each item that can goes straight to its place (`Straight`).
+  The plan is by position in the list of slots, so it is made again whenever that list or its locks change, as when you loot
+  an item you pinned or a bank closes. An item still landing as the sort starts gets a moment to do so first (`Landing`), or its slot would be left empty. A pass that changes nothing three times running stops it and names the item. It never moves an item into a bag that refuses it,
   never moves an item you pinned in place (its slot is left out, like an ignored bag's), skips bags you set to Ignore in
   Sort, and stops on combat, a vendor, mailbox or trade window, or something on the cursor. Before each sort it
   keeps where every item was, per character and by bag and slot, and right-clicking Sort moves them back;
   merged stacks stay merged. The setting "The Game's" uses `C_Container.SortBags` and `SortBank` instead, still
   with undo, and the game's sort can move pinned items. The account bank always uses the game's sort.
+- While NF's sort runs, the window it sorts is dimmed, takes no clicks and isn't drawn again until the end
+  (`Layout.Freeze`): each pass updates nearly every slot, and drawing them all each time was most of the sort's work.
+  A bag update in between only marks its bag, and the sort's end draws the lot. The game's sort doesn't say when it is
+  done, so it isn't held.
 - Sections: the order, names, folds, hidden ones, your own sections and pins are profile settings
   (`catOrder`, `catNames`, `catFolded`, `catHidden`, `catCustom`, `catPins`, `catBreak`). A pin beats your
   rules, your rules beat the built-ins, and a hidden section's items go to the next section that fits, so an
@@ -322,7 +363,7 @@ NaowhForever_Bags/
   which moves that part.
 - A look counts as yours when you have it from any item (`appearanceIsCollected`), not only from that one. An item is
   looked up once, as something asks (`Items.Look`, which the search reaches through `Search.Derive`), and again
-  after you learn or lose a look or open the window. The icon sits mid-edge, as the corners belong to the level, BoE, junk, lock and
+  after you learn or lose a look or open the window. The icon starts mid-edge, as the corners belong to the level, BoE, junk, lock and
   Bag Marks.
 - A shared code (`NFBAGS1:`) holds names, rules, check order, group names and splits, and is read as plain data with
   `Shared.Decode`. Types and slots travel as IDs (`#7:9`, `#invtype_chest`), looked up in the lists the rule editor
