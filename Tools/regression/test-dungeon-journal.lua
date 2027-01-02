@@ -2736,6 +2736,30 @@ do
     check("with its share button", rawget(tipRow.share, "shown") ~= false)
     check("a boss with a tip: the columns under it", lootTitle.top > tipRow.top + tipRow.h)
 
+    do
+        local function BiomeLine(pv)
+            return PageRow(pv, function(made)
+                local text = rawget(made, "text")
+                return type(text) == "table" and tostring(rawget(text, "text")):find("^Biomes: ") ~= nil
+            end)
+        end
+        local RAGEFIRE_AREA = 2437
+        ns.BiomeInstances = { [ragefire.instance] = RAGEFIRE_AREA }
+        ns.ZoneInfo = { AreaBiomeText = function(area) return area == RAGEFIRE_AREA and "Cavernous or Underground" or "" end }
+        pickRow.scripts.OnClick(pickRow)
+        check("no biomes while Boss Biomes is off", BiomeLine(pageView) == nil)
+        J.Settings.Set("bossBiomes", true)
+        pickRow.scripts.OnClick(pickRow)
+        local biomeLine = BiomeLine(pageView)
+        check("with it on, its dungeon's biomes under its name", biomeLine ~= nil and biomeLine.top > bossTitle.top
+            and biomeLine.top < lootTitle.top
+            and rawget(biomeLine.text, "text"):find("Cavernous or Underground", 1, true) ~= nil)
+        ns.ZoneInfo, ns.BiomeInstances = nil, nil
+        pickRow.scripts.OnClick(pickRow)
+        check("without the QoL addon there is no line, and no error", BiomeLine(pageView) == nil)
+        J.Settings.Set("bossBiomes", false)
+    end
+
     J.View.OpenBossLoot(pickRow.boss, ragefire)
     local stackedHeader = TitleRow("Bazzalan", false)
     check("the stacked page has its name on top", stackedHeader ~= nil)
@@ -6780,6 +6804,47 @@ do
         panel.scripts.OnDragStart, panel.GetScript = drag, nil
     end
     S.Set("runCompact", false)
+
+    -- Rares: Miner Johnson's face under the bosses, in the full and the compact panel.
+    do
+        local function RareFace()
+            for _, frame in ipairs(state.made) do
+                if rawget(frame, "boss") and frame.boss.rare and frame:IsShown() and frame:GetParent() == face:GetParent() then
+                    return frame
+                end
+            end
+        end
+        check("Rares is off by default", ns.FEATURES.journal.runRares == false and RareFace() == nil)
+        S.Set("runRares", true)
+        local rare = RareFace()
+        check("on, the full panel has the dungeon's rare", rare ~= nil and rare.boss.npc == 3586 and not rare.tick:IsShown())
+        S.Set("runCompact", true)
+        rare = RareFace()
+        check("and so does the compact one, under its bosses", rare ~= nil and rare ~= face and face:IsShown())
+        local covered
+        local cover = J.RunRares.Cover
+        J.RunRares.Cover = function(over) covered = over end
+        rare.scripts.OnEnter(rare)
+        check("pointing at it lays the targeting button over it", covered == rare)
+        covered = nil
+        face.scripts.OnEnter(face)
+        check("and pointing at a boss does not", covered == nil)
+        J.RunRares.Cover = cover
+        pageFor = nil
+        J.OpenBossPage = function(_, boss) pageFor = boss end
+        rare.scripts.OnClick(rare, "LeftButton")
+        check("a left-click that reaches its face opens nothing", pageFor == nil)
+        J.OpenBossPage = openPage
+        rare.scripts.OnClick(rare, "RightButton")
+        check("right-clicking it opens its loot", J.View.BossLootShown(rare.boss))
+        rare.scripts.OnClick(rare, "RightButton")
+        run.kills[rare.boss.encounters[1]] = 30
+        S.Set("runCompact", false)
+        check("one the game runs as an encounter is checked once killed", RareFace().tick:IsShown())
+        run.kills[rare.boss.encounters[1]] = nil
+        S.Set("runRares", false)
+        check("off again, it is gone", RareFace() == nil)
+    end
 
     -- Money, XP, trash and a pull refresh its numbers alone; loot, a death or a Need roll draw it again.
     do

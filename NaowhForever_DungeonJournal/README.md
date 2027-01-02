@@ -64,6 +64,7 @@ NaowhForever_DungeonJournal/
     RankRequirements.lua the line a rank vendor shows on an item you need a rank for, in each language, generated
     Dungeons/*.lua     one per dungeon, generated
     Maps.lua           each dungeon's map art, where its bosses stand, and the quest givers and objects inside it, by hand
+    Areas.lua          the area ID of a raid boss's room, where the room has its own biomes, by hand
     Factions/*.lua     one per faction with rewards, generated
     Tips.lua           Naowh's tips, by hand
     Abilities.lua      each boss's abilities as spell IDs, generated
@@ -140,6 +141,7 @@ NaowhForever_DungeonJournal/
     EntrancePins.lua   the dungeon and raid entrances as pins on the world map
     Popup.lua          Boss Loot at Cursor (a key binding)
     RareAlert.lua      Rare Alert: a toast and a chime when a rare of your dungeon is up, and a button that targets it
+    RunRares.lua       the Run Panel's rares (Rares): a click targets one and marks it with a skull, a right-click shows its loot
     RunPanel.lua       Run Panel: the run you are in, full or compact, and its summary when it is finished
     SplitsDisplay.lua  the shared raid clock, boss progress, split rows and settings preview
     SplitsPanel.lua    Speedrun Splits' panel: the raid run's time against your best, each boss's split, Start, Stop and Reset
@@ -185,6 +187,7 @@ calls are on `ns`.
 | Whether a dungeon is open, where the game's tables say otherwise | `"open": true` or `false` on the dungeon in `Tools/data/journal_bosses.json` |
 | A quest giver, hand-in or quest object inside a dungeon | `quests` in `Data/Maps.lua` (see Data formats), then place it like a boss |
 | Where a boss or quest pin stands on its dungeon's map | `/nf mappins` in game, drag the pins (one on another floor waits along the top, a right-click takes one off its floor), Copy, and paste the line into `Data/Maps.lua`. `/nf mapcheck` says which map art and floors the client has |
+| The biomes a boss is fought in (Boss Biomes) | a raid boss's room: its AreaTable ID under the boss's NPC ID in `Data/Areas.lua`. Each instance's area and each area's biomes are QoL's `BiomesData.lua`, generated |
 | A dungeon's map | `Data/Maps.lua`: its art folder (`Interface\WorldMap\<art>`) and floor count, as `/nf mapcheck` finds them, the order you walk its floors in, and the addon's own picture of a floor the art lacks (`Media/Maps`, a TGA or PNG turned into BLP by `Tools/media/compress_maps.py`); with none, Map says "Coming soon" |
 | A key binding | `Bindings.xml` and its `BINDING_NAME_...` line (Open Dungeon Journal is in `UI/Window.lua`, Boss Loot at Cursor in `UI/Popup.lua`, Show or Hide Run Panel in `UI/RunPanel.lua`) |
 | An icon's drawing | its function in `Tools/media/make_media.py`, then run it (writes `Core/Media/*.tga`) |
@@ -1102,6 +1105,13 @@ in the pull request it opens.
 - A rare's card is edged in `RARE_RGB`, silver as the game marks a rare, its RARE tag is silver,
   and with Boss Portraits on its face has a silver ring (Shared's `RING`). The pinned and next
   boss's accent edge comes first.
+- Boss Biomes (`bossBiomes`, off by default) reads the biomes through Zone Info (`Z.AreaBiomeText`), and a
+  dungeon's area from `ns.BiomeInstances`, so it needs the QoL addon and says so without it. A boss counts as its
+  room's biomes and its raid's, the same rule as Zone Info's, so The Barrow Deeps' own Cavernous or Underground is
+  on every boss there. The client does not say where a boss stands: the rooms in `J.BossAreas` are facts from
+  Warcraft Tavern's raid guides, and the prison wing's two rooms and the last floor's two are also on Santiago
+  Reyes's maps. Hyjal Summit's Rootspire has no area of its own, so its bosses have the raid's. A raid's trash
+  shows none, since it stands in every room.
 - Dungeon Art (`dungeonArt`, on by default) is the game's own loading screen for the dungeon: its
   instance's `LoadingScreenID` in the Map table, then that row's `MainImageFileDataID` in
   LoadingScreens (build 1.60.1.70938, through wago.tools), each checked to be in the Forever client's
@@ -1244,6 +1254,23 @@ in the pull request it opens.
   for a dungeon's other side the instance run goes on instead, so the bosses already dead stay off its list.
   A confirm accepted after you have left the dungeon does nothing: a new run outside would mark you as
   inside one.
+- The Run Panel's rares (`runRares`, off by default) are faces under the bosses, in the full and the
+  compact panel. Whether one is up cannot be known: the game hides which creature a unit is inside a
+  dungeon. So a click tries to target it by name, with Rare Alert's macro (`J.RareMacro`), and no
+  target means it is not up or too far away. Only a rare the game runs as an encounter (Skul, Miner
+  Johnson) gets the killed check, and is left out, as a boss is, once a new run starts for the
+  dungeon's other side. The name has to be the client's own, so a new rare needs its
+  `Data/Names/<code>.lua` entries: without them a click never finds it on that client. Wowhead puts
+  a name it has no translation for in brackets, which a macro would read as a condition, so
+  `J.RareMacro` takes them off.
+- Targeting needs a secure button, and one inside the panel would stop it moving, scrolling, resizing
+  or hiding in combat. So each face is an ordinary button, and one secure button, a child of UIParent
+  placed by screen position, is laid over the face you point at. It goes when the mouse leaves, the
+  panel scrolls, hides or draws again, and at `PLAYER_REGEN_DISABLED`, before the lockdown. In combat
+  a left-click on a rare does nothing, so a try at targeting does not open the Journal mid-fight;
+  when combat ends the button is laid over the face still pointed at.
+- `RunPanel.lua` is at Lua's limit of 200 locals in a file, so `DrawFaces` and `DrawRares` are on
+  `J.RunPanel` and the rares' texts are in `RunRares.lua`.
 - Lock Window (`runLocked`) only stops the panel being dragged; it is not in Unlock Mode, so nothing else moves it.
 - Speedrun Splits (`speedrunSplits`, off by default) is the Journal's because the raids' bosses, their
   encounter IDs and which of them count are its data, and its kills come from the kill log
@@ -1536,6 +1563,8 @@ in the pull request it opens.
 - `lua Tools/regression/test-journal-runs.lua`: the runs: splits, gold, XP, deaths and trash, when a
   run is finished, the trash total it teaches, Need rolls, bests and averages, reset runs, time
   outside, another dungeon's boss on the same map, and that nothing listens while the Run Panel is off.
+- `lua Tools/regression/test-journal-run-rares.lua`: the Run Panel's rares: which are listed, and the secure
+  button over the one you point at, out of combat only.
 - `lua Tools/regression/test-journal-rare-alert.lua`: Rare Alert: what it sees, once a run, the chime, the
   Target button in and out of combat, and that nothing listens while it is off.
 - `python -m unittest discover -s Tools/tests`: the builders' rules (what a boss keeps, the

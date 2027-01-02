@@ -21,6 +21,7 @@ local HORN = "file:gruntlinghorn"
 local TEXT_JOURNAL_OFF = ns.L("Turn on the Dungeon Journal")
 local TEXT_AUTO_OFF = ns.L("Needs %s", ns.L("Open Tracker in Dungeons"))
 local TEXT_NEW_LAYOUT_OFF = ns.L("Needs %s", ns.L("New Layout"))
+local TEXT_QOL_OFF = ns.L("Needs %s", ns.L("Quality of Life"))
 local TEXT_BIS_OFF = ns.L("Needs the BiS List")
 local TEXT_ENTRANCES_OFF = ns.L("Turn on Dungeon and Raid Entrances")
 local TEXT_SOUND_OFF = ns.L("Needs Play a Sound")
@@ -85,6 +86,14 @@ end
 
 local function NewLayoutWhy()
     return JournalOn() and TEXT_NEW_LAYOUT_OFF or TEXT_JOURNAL_OFF
+end
+
+local function BiomesOn()
+    return JournalOn() and ns.ZoneInfo ~= nil
+end
+
+local function BiomesWhy()
+    return JournalOn() and TEXT_QOL_OFF or TEXT_JOURNAL_OFF
 end
 
 local function AutoOn()
@@ -283,6 +292,8 @@ local function DeclareJournal()
               needs = NewLayoutOn, why = NewLayoutWhy,
               help = "How big the map is on a dungeon's page. The window grows to fit it, so the loot beside it keeps its room." },
             Toggle("bossPortraits", "Boss Portraits", "Shows each boss's face beside its name."),
+            { key = "bossBiomes", label = "Boss Biomes", toggle = true, needs = BiomesOn, why = BiomesWhy,
+              help = "Shows which biomes each boss is fought in, for biome items." },
             Toggle("dungeonArt", "Dungeon Art", "Shows the dungeon's loading screen behind its name."),
             Toggle("showKeys", "Keys and Attunements", "Shows the keys a dungeon needs, and whether you have them."),
             Toggle("lootFinder", "Loot Finder", "A bag on the title bar finds loot from every dungeon by slot, armor and stats.",
@@ -334,6 +345,8 @@ local function DeclareJournal()
         summary = OpacitySummary("runAlpha"),
         rows = {
             { key = "runCompact", label = "Compact", toggle = true, help = "Shows the run on one line." },
+            { key = "runRares", label = "Rares", toggle = true, help = "Lists the dungeon's rares under its bosses.",
+              search = "rare spawn target mark skull" },
             { key = "runLocked", label = "Lock Window", toggle = true, help = "The Run Panel cannot be dragged." },
             { key = "runAlpha", label = "Opacity", slider = OPACITY_RANGE, unit = "%", scale = TO_FRACTION,
               help = "How solid the Run Panel is." },
