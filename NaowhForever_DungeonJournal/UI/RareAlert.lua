@@ -21,6 +21,7 @@ local SKULL = 8
 local TARGET_MACRO = "/cleartarget\n/targetexact %s"
 local SKULL_MACRO = TARGET_MACRO .. "\n/tm [exists] !" .. SKULL
 local CONTROL = "%c"
+local UNTRANSLATED = "^%[(.+)%]$"
 local NAMEPLATE = "^nameplate"
 local TOAST_NAME = "NaowhForeverJournalRareToast"
 local POS_KEY = "rareAlertPos"
@@ -43,6 +44,10 @@ end
 
 local function CanMark()
     return not IsInRaid() or UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")
+end
+
+function J.RareMacro(name)
+    return (CanMark() and SKULL_MACRO or TARGET_MACRO):format((name:gsub(UNTRANSLATED, "%1")))
 end
 
 local function Silence()
@@ -94,8 +99,7 @@ local function PlaceCover()
     if not cover then BuildCover() end
     local button = toast.buttons[1]
     local scale = button:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    local macro = CanMark() and SKULL_MACRO or TARGET_MACRO
-    cover:SetAttribute("macrotext", macro:format(activeName))
+    cover:SetAttribute("macrotext", J.RareMacro(activeName))
     cover:ClearAllPoints()
     cover:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", button:GetLeft() * scale, button:GetBottom() * scale)
     cover:SetSize(button:GetWidth() * scale, button:GetHeight() * scale)
