@@ -1,9 +1,69 @@
 # Changelog
 
-## Unreleased
+## 3.7.0
+
+### Added
+- QoL: Skip Repeatable Quests leaves cloth donations and other repeatable quests for you to hand in.
+  On by default (/nf > QoL > Questing & Group).
+- Most of the addon is now translated into German, Spanish, French, Italian, Korean, Portuguese,
+  Russian and Chinese. Tell us if a line reads wrong.
+- The Market: the cart, restock, advice and price card texts are translated.
+- Patch Notes: the last ten releases, each with what was added, changed and fixed (/nf > Patch
+  Notes).
+- /nf: a module's own command works after /nf too, such as /nf journal or /nf gear.
+- Group Finder: Say in Chat When Someone Applies shows who applied with their level, class and
+  roles. Off by default (/nf > Dungeons & Groups > Group Finder).
+- Kill on Sight: Edit List shows every name on your list; click one to take it off (/nf > PvP >
+  Nearby Enemies).
+- Campfire: Camp Tooltips (/nf > Buffs & Consumables > Campfire): hover an object at a campfire to
+  see what it gives you at your level and which class buff overrides it. Off by default.
+- Zone Info and Biome Text: the Strongholds and Cities biome, for capitals, towns such as Gadgetzan,
+  and most dungeons and raids.
+- Dungeon Journal: Boss Biomes shows which biomes each boss is fought in, under its name. Turn it on
+  in /nf > Dungeons & Groups > Dungeon Journal > Dungeon Pages.
+- BiS List: Auto BiS counts set bonuses that are plain stats, such as attack power, hit and healing,
+  and picks a set when its bonus is worth it. Procs and changes to abilities are not counted.
+- Stat Weights: the upgrade percent counts the set bonus an item completes or breaks, and the
+  tooltip says when one is not counted.
 
 ### Changed
 - Dungeon Journal: boss loot updated from the latest Forever loot lists.
+- The Market: a cart without a budget says "No limit" instead of "Open".
+- Boats and zeppelins: once a stop has a time, only a Ctrl-click or Ctrl-right-click on its pin
+  records a new one, so a stray click no longer replaces it.
+- BiS List: the Gear Score card counts the set bonuses your list completes and breaks.
+
+### Fixed
+- Raid Tools: the interrupt box now works in raid fights: a Boss1 line follows the boss, and any
+  other line follows your focus (/nf > Raid Tools > Interrupts).
+- The Market: a purchase the game is slow to confirm no longer says it failed. It tells you to check
+  your mail.
+- Macros: opening another macro or a new one asks before your unsaved changes are dropped.
+- Shopping List: Clear asks first when it would empty your Crafting Queue too.
+- Dungeon Journal: Favourites and Recent are back on the title bar in New Layout.
+- /nf: a mistyped command says so and suggests the closest one, and a command whose module is off
+  names that module, instead of opening the settings.
+- HUD Editor: Undo, Redo and Revert still work after a fight.
+- Bags: the padlock no longer sits on top of BoE and out of the slot on a locked item with a BiS
+  star. It goes in the corner under the star.
+- Dungeon Journal: your best time in a dungeon is kept, even after 50 newer runs.
+- XP per Hour: your session carries on after a /reload, paused or running.
+- BiS List: Ctrl-clicking an item opens the Dressing Room in front of the window instead of behind
+  it, where it cut holes in your character's preview.
+- Dungeon Journal: in Dire Maul, the Run Panel and the quest tracker show the wing you walked into,
+  not always East, and change with the first boss you pull in another wing.
+- Dungeon Journal: in Scarlet Monastery, the Run Panel and the quest tracker show the wing you
+  walked into from the start, not the Graveyard, and keep it through a reload.
+- Professions: Bags, the profession window and other windows can come in front of Disenchant Deals,
+  Search Favorites AH and the Shopping List at the auction house. Click a window to bring it to the
+  front.
+- Training: the spellbook's Trainable panel goes behind other windows and comes back together with
+  the spellbook, instead of always staying on top.
+- Biome Text: shows your biomes inside raids and dungeons, including the room you are in.
+- Zone Info: the Current-Zone Panel shows a long list of biomes on more lines instead of cutting it
+  off.
+- BiS List: quest rewards both factions can get, such as Blackhand's Breadth and Eye of the Beast,
+  are no longer hidden from one of them, and each faction sees its own quest.
 
 ## 3.6.0
 
